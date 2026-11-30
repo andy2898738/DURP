@@ -1228,7 +1228,7 @@
     function getMatchOutcome(matchId) {
       const s = state.scores[matchId];
       if (!s || s.blue === '' || s.blue === null || s.blue === undefined || s.red === '' || s.red === null || s.red === undefined) {
-        return { status: 'pending', blueScore: s?.blue ?? '', redScore: s?.red ?? '', winner: null };
+        return { status: 'pending', blueScore: s && s.blue !== undefined ? s.blue : '', redScore: s && s.red !== undefined ? s.red : '', winner: null };
       }
       const b = Number(s.blue);
       const r = Number(s.red);
@@ -1565,7 +1565,6 @@
         const out = getMatchOutcome(m.id);
         const isDone = out.status === 'done';
 
-        // 記錄每位選手的 7 場排程與完賽戰果
         m.blue.forEach(pId => {
           const partnerId = m.blue.find(x => x !== pId);
           stats[pId].matches.push({
@@ -1694,7 +1693,7 @@
     // 複製戰績文字（不含記分者）
     function copyShareSummary() {
       const list = computeStandings();
-      let lines = [
+      const lines = [
         '🏓【匹克球 8 人平衡循環賽戰績表】',
         '——————————————'
       ];
@@ -1717,8 +1716,7 @@
         }
       });
 
-      const text = lines.join('
-');
+      const text = lines.join('\n');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
           showToast('📋 已複製戰績總表，可直接貼上 LINE！');
@@ -1791,7 +1789,6 @@
         document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
       } catch (e) {}
 
-      // 偵測是否已以 APP 模式開啟
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       if (isStandalone) {
         const btn = document.getElementById('installAppBtn');
