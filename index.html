@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="匹克球循環賽" />
-  <title>匹克球 8 人平衡循環賽計分板 (DUPR 戰績版)</title>
+  <title>匹克球 6~8 人平衡循環賽計分板 (DUPR 戰績版)</title>
   <link id="dynamic-manifest" rel="manifest" href="" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <style>
@@ -308,6 +308,40 @@
 
     .filter-btn.active {
       background: var(--primary);
+      color: #ffffff;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: #0f172a;
       color: #ffffff;
     }
 
@@ -1036,8 +1070,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">匹克球 8 人平衡循環賽</div>
-          <div class="brand-sub">單場地 14 場・方案 A 社交賽制</div>
+          <div class="brand-title" id="brandTitle">匹克球 8 人平衡循環賽</div>
+          <div class="brand-sub" id="brandSub">單場地 14 場・方案 A 社交賽制</div>
         </div>
       </div>
 
@@ -1070,24 +1104,36 @@
       <section class="col-players" id="tab-players">
         <div class="panel-card">
           <div class="panel-header">
-            <div class="panel-title">👥 選手名單與籤號設定 (1～8 號)</div>
+            <div class="panel-title" id="playersPanelTitle">👥 選手名單與籤號設定 (1～8 號)</div>
+            <div class="mode-switcher" role="group" aria-label="人數賽制切換">
+              <button type="button" class="mode-btn" data-mode="6" onclick="setPlayerCount(6)">6人 (9場)</button>
+              <button type="button" class="mode-btn" data-mode="7" onclick="setPlayerCount(7)">7人 (14場)</button>
+              <button type="button" class="mode-btn active" data-mode="8" onclick="setPlayerCount(8)">8人 (14場)</button>
+            </div>
           </div>
           <div class="players-grid" id="playersInputsGrid"></div>
           <div class="settings-actions">
             <button type="button" class="btn-action primary" onclick="shufflePlayers()">🎲 隨機抽籤洗牌號碼</button>
-            <button type="button" class="btn-action" onclick="resetDefaultNames()">↩️ 恢復預設 1～8 號</button>
+            <button type="button" class="btn-action" id="resetDefaultBtn" onclick="resetDefaultNames()">↩️ 恢復預設 1～8 號</button>
             <button type="button" class="btn-action danger" onclick="clearAllScores()">🗑️ 清空所有比分</button>
           </div>
         </div>
       </section>
 
-      <!-- 左欄 / 手機版第 1 分頁：14 場對戰計分 -->
+      <!-- 左欄 / 手機版第 1 分頁：對戰計分 -->
       <section class="col-matches active" id="tab-matches">
         <div class="toolbar">
-          <div class="toolbar-title">🏓 14 場對戰計分表</div>
-          <div class="filter-group" role="group" aria-label="場次篩選">
-            <button type="button" class="filter-btn active" id="filterAllBtn" onclick="setMatchFilter('all')">全部 (14)</button>
-            <button type="button" class="filter-btn" id="filterPendingBtn" onclick="setMatchFilter('pending')">未完賽</button>
+          <div class="toolbar-title" id="matchesToolbarTitle">🏓 14 場對戰計分表</div>
+          <div class="toolbar-controls">
+            <div class="mode-switcher" role="group" aria-label="人數賽制切換">
+              <button type="button" class="mode-btn" data-mode="6" onclick="setPlayerCount(6)">6人</button>
+              <button type="button" class="mode-btn" data-mode="7" onclick="setPlayerCount(7)">7人</button>
+              <button type="button" class="mode-btn active" data-mode="8" onclick="setPlayerCount(8)">8人</button>
+            </div>
+            <div class="filter-group" role="group" aria-label="場次篩選">
+              <button type="button" class="filter-btn active" id="filterAllBtn" onclick="setMatchFilter('all')">全部 (14)</button>
+              <button type="button" class="filter-btn" id="filterPendingBtn" onclick="setMatchFilter('pending')">未完賽</button>
+            </div>
           </div>
         </div>
 
@@ -1104,7 +1150,7 @@
             </button>
           </div>
 
-          <div class="standings-legend">
+          <div class="standings-legend" id="standingsLegend">
             比序規則：<strong>1. 勝場 (W)</strong> → <strong>2. 淨勝分 (+/-)</strong> → <strong>3. DUPR 得分率 (%)</strong> → <strong>4. 總得分</strong>。點擊任一選手可展開 7 場搭檔與對戰明細。
           </div>
 
@@ -1119,7 +1165,7 @@
   <nav class="bottom-nav" aria-label="主要導覽">
     <button type="button" class="nav-item active" data-target="matches" onclick="switchMobileTab('matches')">
       <span class="nav-icon">🏓</span>
-      <span>14場計分</span>
+      <span id="mobileMatchesNavText">14場計分</span>
     </button>
     <button type="button" class="nav-item" data-target="standings" onclick="switchMobileTab('standings')">
       <span class="nav-icon">🏆</span>
@@ -1148,27 +1194,86 @@
   </div>
 
   <script>
-    // 方案 A：8 人單場地 14 場平衡雙打循環賽結構 (Whist Tournament)
-    const SCHEDULE = [
-      { id: 1,  round: 1, blue: [1, 8], red: [2, 7], rest: [3, 4, 5, 6] },
-      { id: 2,  round: 1, blue: [3, 6], red: [4, 5], rest: [1, 2, 7, 8] },
-      { id: 3,  round: 2, blue: [1, 2], red: [7, 8], rest: [3, 4, 5, 6] },
-      { id: 4,  round: 2, blue: [3, 4], red: [5, 6], rest: [1, 2, 7, 8] },
-      { id: 5,  round: 3, blue: [1, 7], red: [2, 8], rest: [3, 4, 5, 6] },
-      { id: 6,  round: 3, blue: [3, 5], red: [4, 6], rest: [1, 2, 7, 8] },
-      { id: 7,  round: 4, blue: [2, 4], red: [6, 8], rest: [1, 3, 5, 7] },
-      { id: 8,  round: 4, blue: [1, 3], red: [5, 7], rest: [2, 4, 6, 8] },
-      { id: 9,  round: 5, blue: [2, 6], red: [4, 8], rest: [1, 3, 5, 7] },
-      { id: 10, round: 5, blue: [1, 5], red: [3, 7], rest: [2, 4, 6, 8] },
-      { id: 11, round: 6, blue: [2, 3], red: [5, 8], rest: [1, 4, 6, 7] },
-      { id: 12, round: 6, blue: [1, 4], red: [6, 7], rest: [2, 3, 5, 8] },
-      { id: 13, round: 7, blue: [2, 5], red: [3, 8], rest: [1, 4, 6, 7] },
-      { id: 14, round: 7, blue: [1, 6], red: [4, 7], rest: [2, 3, 5, 8] }
+    // 6~8 人單場地平衡雙打循環賽賽制定義
+    const MODES = {
+      6: {
+        playerCount: 6,
+        gamesPerPlayer: 6,
+        subTitle: '單場地 9 場・每人 6 場無連休賽制',
+        schedule: [
+          { id: 1, round: 1, blue: [3, 4], red: [5, 6], rest: [1, 2] },
+          { id: 2, round: 1, blue: [1, 2], red: [5, 6], rest: [3, 4] },
+          { id: 3, round: 1, blue: [1, 2], red: [3, 4], rest: [5, 6] },
+          { id: 4, round: 2, blue: [2, 5], red: [4, 6], rest: [1, 3] },
+          { id: 5, round: 2, blue: [1, 4], red: [3, 6], rest: [2, 5] },
+          { id: 6, round: 2, blue: [1, 5], red: [2, 3], rest: [4, 6] },
+          { id: 7, round: 3, blue: [2, 6], red: [3, 5], rest: [1, 4] },
+          { id: 8, round: 3, blue: [1, 3], red: [4, 5], rest: [2, 6] },
+          { id: 9, round: 3, blue: [1, 6], red: [2, 4], rest: [3, 5] }
+        ]
+      },
+      7: {
+        playerCount: 7,
+        gamesPerPlayer: 8,
+        subTitle: '單場地 14 場・每人 8 場平衡賽制',
+        schedule: [
+          { id: 1,  round: 1, blue: [1, 2], red: [3, 5], rest: [4, 6, 7] },
+          { id: 2,  round: 1, blue: [2, 3], red: [4, 6], rest: [1, 5, 7] },
+          { id: 3,  round: 2, blue: [3, 4], red: [5, 7], rest: [1, 2, 6] },
+          { id: 4,  round: 2, blue: [4, 5], red: [1, 6], rest: [2, 3, 7] },
+          { id: 5,  round: 3, blue: [5, 6], red: [2, 7], rest: [1, 3, 4] },
+          { id: 6,  round: 3, blue: [6, 7], red: [1, 3], rest: [2, 4, 5] },
+          { id: 7,  round: 4, blue: [1, 7], red: [2, 4], rest: [3, 5, 6] },
+          { id: 8,  round: 4, blue: [1, 4], red: [2, 5], rest: [3, 6, 7] },
+          { id: 9,  round: 5, blue: [2, 5], red: [3, 6], rest: [1, 4, 7] },
+          { id: 10, round: 5, blue: [3, 6], red: [4, 7], rest: [1, 2, 5] },
+          { id: 11, round: 6, blue: [4, 7], red: [1, 5], rest: [2, 3, 6] },
+          { id: 12, round: 6, blue: [1, 5], red: [2, 6], rest: [3, 4, 7] },
+          { id: 13, round: 7, blue: [2, 6], red: [3, 7], rest: [1, 4, 5] },
+          { id: 14, round: 7, blue: [3, 7], red: [1, 4], rest: [2, 5, 6] }
+        ]
+      },
+      8: {
+        playerCount: 8,
+        gamesPerPlayer: 7,
+        subTitle: '單場地 14 場・方案 A 社交賽制',
+        schedule: [
+          { id: 1,  round: 1, blue: [1, 8], red: [2, 7], rest: [3, 4, 5, 6] },
+          { id: 2,  round: 1, blue: [3, 6], red: [4, 5], rest: [1, 2, 7, 8] },
+          { id: 3,  round: 2, blue: [1, 2], red: [7, 8], rest: [3, 4, 5, 6] },
+          { id: 4,  round: 2, blue: [3, 4], red: [5, 6], rest: [1, 2, 7, 8] },
+          { id: 5,  round: 3, blue: [1, 7], red: [2, 8], rest: [3, 4, 5, 6] },
+          { id: 6,  round: 3, blue: [3, 5], red: [4, 6], rest: [1, 2, 7, 8] },
+          { id: 7,  round: 4, blue: [2, 4], red: [6, 8], rest: [1, 3, 5, 7] },
+          { id: 8,  round: 4, blue: [1, 3], red: [5, 7], rest: [2, 4, 6, 8] },
+          { id: 9,  round: 5, blue: [2, 6], red: [4, 8], rest: [1, 3, 5, 7] },
+          { id: 10, round: 5, blue: [1, 5], red: [3, 7], rest: [2, 4, 6, 8] },
+          { id: 11, round: 6, blue: [2, 3], red: [5, 8], rest: [1, 4, 6, 7] },
+          { id: 12, round: 6, blue: [1, 4], red: [6, 7], rest: [2, 3, 5, 8] },
+          { id: 13, round: 7, blue: [2, 5], red: [3, 8], rest: [1, 4, 6, 7] },
+          { id: 14, round: 7, blue: [1, 6], red: [4, 7], rest: [2, 3, 5, 8] }
+        ]
+      }
+    };
+
+    // 修正 6 人第 7~9 場順序，確保連貫無連休 (M6休[4,6] -> M7休[3,5] -> M8休[1,4] -> M9休[2,6])
+    MODES[6].schedule = [
+      { id: 1, round: 1, blue: [3, 4], red: [5, 6], rest: [1, 2] },
+      { id: 2, round: 1, blue: [1, 2], red: [5, 6], rest: [3, 4] },
+      { id: 3, round: 1, blue: [1, 2], red: [3, 4], rest: [5, 6] },
+      { id: 4, round: 2, blue: [2, 5], red: [4, 6], rest: [1, 3] },
+      { id: 5, round: 2, blue: [1, 4], red: [3, 6], rest: [2, 5] },
+      { id: 6, round: 2, blue: [1, 5], red: [2, 3], rest: [4, 6] },
+      { id: 7, round: 3, blue: [1, 6], red: [2, 4], rest: [3, 5] },
+      { id: 8, round: 3, blue: [2, 6], red: [3, 5], rest: [1, 4] },
+      { id: 9, round: 3, blue: [1, 3], red: [4, 5], rest: [2, 6] }
     ];
 
-    const STORAGE_KEY = 'pickleball_8p_whist_v2';
+    const STORAGE_KEY = 'pickleball_whist_v3';
+    const LEGACY_STORAGE_KEY = 'pickleball_8p_whist_v2';
 
     const DEFAULT_STATE = {
+      playerCount: 8,
       players: {
         1: '1號球友',
         2: '2號球友',
@@ -1179,7 +1284,11 @@
         7: '7號球友',
         8: '8號球友'
       },
-      scores: {},
+      scoresByMode: {
+        6: {},
+        7: {},
+        8: {}
+      },
       filter: 'all',
       expandedPlayer: null
     };
@@ -1187,17 +1296,58 @@
     let state = loadState();
     let deferredPrompt = null;
 
+    function getCurrentMode() {
+      return MODES[state.playerCount] || MODES[8];
+    }
+
+    function getSchedule() {
+      return getCurrentMode().schedule;
+    }
+
+    function getScores() {
+      if (!state.scoresByMode[state.playerCount]) {
+        state.scoresByMode[state.playerCount] = {};
+      }
+      return state.scoresByMode[state.playerCount];
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        return {
-          players: { ...DEFAULT_STATE.players, ...(parsed.players || {}) },
-          scores: parsed.scores || {},
-          filter: parsed.filter || 'all',
-          expandedPlayer: parsed.expandedPlayer || null
-        };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const count = [6, 7, 8].includes(Number(parsed.playerCount)) ? Number(parsed.playerCount) : 8;
+          return {
+            playerCount: count,
+            players: { ...DEFAULT_STATE.players, ...(parsed.players || {}) },
+            scoresByMode: {
+              6: (parsed.scoresByMode && parsed.scoresByMode[6]) || {},
+              7: (parsed.scoresByMode && parsed.scoresByMode[7]) || {},
+              8: (parsed.scoresByMode && parsed.scoresByMode[8]) || {}
+            },
+            filter: parsed.filter || 'all',
+            expandedPlayer: parsed.expandedPlayer || null
+          };
+        }
+
+        // 相容舊版 8 人資料遷移
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          return {
+            playerCount: 8,
+            players: { ...DEFAULT_STATE.players, ...(legacy.players || {}) },
+            scoresByMode: {
+              6: {},
+              7: {},
+              8: legacy.scores || {}
+            },
+            filter: legacy.filter || 'all',
+            expandedPlayer: legacy.expandedPlayer || null
+          };
+        }
+
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
@@ -1224,9 +1374,42 @@
       el._timer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
+    function setPlayerCount(count) {
+      if (![6, 7, 8].includes(count) || state.playerCount === count) return;
+      state.playerCount = count;
+      if (state.expandedPlayer && state.expandedPlayer > count) {
+        state.expandedPlayer = null;
+      }
+      saveState();
+      renderAll();
+      const mode = getCurrentMode();
+      showToast(`已切換為 ${count} 人賽制（共 ${mode.schedule.length} 場）`);
+    }
+
+    function renderModeChrome() {
+      const mode = getCurrentMode();
+      const totalMatches = mode.schedule.length;
+      const count = mode.playerCount;
+
+      document.getElementById('brandTitle').textContent = `匹克球 ${count} 人平衡循環賽`;
+      document.getElementById('brandSub').textContent = mode.subTitle;
+      document.getElementById('playersPanelTitle').textContent = `👥 選手名單與籤號設定 (1～${count} 號)`;
+      document.getElementById('resetDefaultBtn').textContent = `↩️ 恢復預設 1～${count} 號`;
+      document.getElementById('matchesToolbarTitle').textContent = `🏓 ${totalMatches} 場對戰計分表`;
+      document.getElementById('filterAllBtn').textContent = `全部 (${totalMatches})`;
+      document.getElementById('mobileMatchesNavText').textContent = `${totalMatches}場計分`;
+      document.getElementById('standingsLegend').innerHTML =
+        `比序規則：<strong>1. 勝場 (W)</strong> → <strong>2. 淨勝分 (+/-)</strong> → <strong>3. DUPR 得分率 (%)</strong> → <strong>4. 總得分</strong>。點擊任一選手可展開 ${mode.gamesPerPlayer} 場搭檔與對戰明細。`;
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.mode) === count);
+      });
+    }
+
     // 判斷單場勝負狀態
     function getMatchOutcome(matchId) {
-      const s = state.scores[matchId];
+      const scores = getScores();
+      const s = scores[matchId];
       if (!s || s.blue === '' || s.blue === null || s.blue === undefined || s.red === '' || s.red === null || s.red === undefined) {
         return { status: 'pending', blueScore: s && s.blue !== undefined ? s.blue : '', redScore: s && s.red !== undefined ? s.red : '', winner: null };
       }
@@ -1244,7 +1427,8 @@
     }
 
     function getNextPendingMatchId() {
-      for (const m of SCHEDULE) {
+      const schedule = getSchedule();
+      for (const m of schedule) {
         const out = getMatchOutcome(m.id);
         if (out.status !== 'done') return m.id;
       }
@@ -1254,8 +1438,9 @@
     // 渲染選手設定區
     function renderPlayersInputs() {
       const container = document.getElementById('playersInputsGrid');
+      const count = getCurrentMode().playerCount;
       container.innerHTML = '';
-      for (let i = 1; i <= 8; i++) {
+      for (let i = 1; i <= count; i++) {
         const card = document.createElement('div');
         card.className = 'player-input-card';
         card.innerHTML = `
@@ -1283,55 +1468,60 @@
     }
 
     function shufflePlayers() {
+      const count = getCurrentMode().playerCount;
       const names = [];
-      for (let i = 1; i <= 8; i++) {
+      for (let i = 1; i <= count; i++) {
         names.push(getPlayerName(i));
       }
       for (let i = names.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [names[i], names[j]] = [names[j], names[i]];
       }
-      for (let i = 1; i <= 8; i++) {
+      for (let i = 1; i <= count; i++) {
         state.players[i] = names[i - 1];
       }
       saveState();
       renderPlayersInputs();
       renderMatches();
       renderStandings();
-      showToast('🎲 已隨機重新分配 1～8 號籤位！');
+      showToast(`🎲 已隨機重新分配 1～${count} 號籤位！`);
     }
 
     function resetDefaultNames() {
-      for (let i = 1; i <= 8; i++) {
+      const count = getCurrentMode().playerCount;
+      for (let i = 1; i <= count; i++) {
         state.players[i] = `${i}號球友`;
       }
       saveState();
       renderPlayersInputs();
       renderMatches();
       renderStandings();
-      showToast('已恢復預設 1～8 號名稱');
+      showToast(`已恢復預設 1～${count} 號名稱`);
     }
 
     function clearAllScores() {
-      if (!confirm('確定要清空全部 14 場的比分紀錄嗎？')) return;
-      state.scores = {};
+      const mode = getCurrentMode();
+      if (!confirm(`確定要清空目前 ${mode.playerCount} 人賽制全部 ${mode.schedule.length} 場的比分紀錄嗎？`)) return;
+      state.scoresByMode[state.playerCount] = {};
       saveState();
       renderMatches();
       renderStandings();
-      showToast('🗑️ 已清空所有比分');
+      showToast('🗑️ 已清空目前賽制所有比分');
     }
 
-    // 渲染 14 場對戰卡片
+    // 渲染對戰卡片
     function renderMatches() {
       const container = document.getElementById('matchesContainer');
+      const schedule = getSchedule();
+      const totalMatches = schedule.length;
       const nextId = getNextPendingMatchId();
       let completedCount = 0;
 
-      SCHEDULE.forEach(m => {
+      schedule.forEach(m => {
         if (getMatchOutcome(m.id).status === 'done') completedCount++;
       });
 
-      document.getElementById('progressText').textContent = `${completedCount} / 14 場`;
+      document.getElementById('progressText').textContent = `${completedCount} / ${totalMatches} 場`;
       const jumpBtn = document.getElementById('jumpNextBtn');
       if (nextId) {
         jumpBtn.textContent = `跳至第 ${nextId} 場`;
@@ -1344,7 +1534,7 @@
 
       container.innerHTML = '';
 
-      const filtered = SCHEDULE.filter(m => {
+      const filtered = schedule.filter(m => {
         if (state.filter === 'pending') {
           return getMatchOutcome(m.id).status !== 'done';
         }
@@ -1355,8 +1545,8 @@
         container.innerHTML = `
           <div class="panel-card" style="grid-column: 1 / -1; text-align:center; padding: 28px 16px;">
             <div style="font-size:28px; margin-bottom:6px;">🎉</div>
-            <div style="font-weight:800; font-size:15px;">所有 14 場比賽皆已完賽！</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">可切換至「全部 (14)」檢視各場比數，或複製戰績分享給球友。</div>
+            <div style="font-weight:800; font-size:15px;">所有 ${totalMatches} 場比賽皆已完賽！</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">可切換至「全部 (${totalMatches})」檢視各場比數，或複製戰績分享給球友。</div>
           </div>
         `;
         return;
@@ -1478,16 +1668,17 @@
     }
 
     function stepScore(matchId, side, delta) {
-      if (!state.scores[matchId]) state.scores[matchId] = { blue: 0, red: 0 };
-      const curBlue = state.scores[matchId].blue === '' || state.scores[matchId].blue === undefined ? 0 : Number(state.scores[matchId].blue);
-      const curRed = state.scores[matchId].red === '' || state.scores[matchId].red === undefined ? 0 : Number(state.scores[matchId].red);
+      const scores = getScores();
+      if (!scores[matchId]) scores[matchId] = { blue: 0, red: 0 };
+      const curBlue = scores[matchId].blue === '' || scores[matchId].blue === undefined ? 0 : Number(scores[matchId].blue);
+      const curRed = scores[matchId].red === '' || scores[matchId].red === undefined ? 0 : Number(scores[matchId].red);
 
       if (side === 'blue') {
-        state.scores[matchId].blue = Math.max(0, curBlue + delta);
-        if (state.scores[matchId].red === '' || state.scores[matchId].red === undefined) state.scores[matchId].red = 0;
+        scores[matchId].blue = Math.max(0, curBlue + delta);
+        if (scores[matchId].red === '' || scores[matchId].red === undefined) scores[matchId].red = 0;
       } else {
-        state.scores[matchId].red = Math.max(0, curRed + delta);
-        if (state.scores[matchId].blue === '' || state.scores[matchId].blue === undefined) state.scores[matchId].blue = 0;
+        scores[matchId].red = Math.max(0, curRed + delta);
+        if (scores[matchId].blue === '' || scores[matchId].blue === undefined) scores[matchId].blue = 0;
       }
       saveState();
       renderMatches();
@@ -1495,15 +1686,16 @@
     }
 
     function setDirectScore(matchId, side, val) {
-      if (!state.scores[matchId]) state.scores[matchId] = { blue: '', red: '' };
+      const scores = getScores();
+      if (!scores[matchId]) scores[matchId] = { blue: '', red: '' };
       if (val === '') {
-        state.scores[matchId][side] = '';
+        scores[matchId][side] = '';
       } else {
         const num = Math.max(0, Math.min(99, parseInt(val, 10) || 0));
-        state.scores[matchId][side] = num;
+        scores[matchId][side] = num;
         const other = side === 'blue' ? 'red' : 'blue';
-        if (state.scores[matchId][other] === '' || state.scores[matchId][other] === undefined) {
-          state.scores[matchId][other] = 0;
+        if (scores[matchId][other] === '' || scores[matchId][other] === undefined) {
+          scores[matchId][other] = 0;
         }
       }
       saveState();
@@ -1512,11 +1704,12 @@
     }
 
     function quickWin(matchId, side) {
-      if (!state.scores[matchId]) state.scores[matchId] = { blue: 0, red: 0 };
+      const scores = getScores();
+      if (!scores[matchId]) scores[matchId] = { blue: 0, red: 0 };
       const other = side === 'blue' ? 'red' : 'blue';
-      const otherScore = Number(state.scores[matchId][other]) || 0;
-      state.scores[matchId][side] = Math.max(11, otherScore + 1 === 11 ? 11 : (otherScore >= 10 ? otherScore + 2 : 11));
-      state.scores[matchId][other] = otherScore;
+      const otherScore = Number(scores[matchId][other]) || 0;
+      scores[matchId][side] = Math.max(11, otherScore + 1 === 11 ? 11 : (otherScore >= 10 ? otherScore + 2 : 11));
+      scores[matchId][other] = otherScore;
       saveState();
       renderMatches();
       renderStandings();
@@ -1545,8 +1738,11 @@
 
     // 計算個人戰績與 DUPR 指標
     function computeStandings() {
+      const mode = getCurrentMode();
+      const count = mode.playerCount;
+      const schedule = mode.schedule;
       const stats = {};
-      for (let i = 1; i <= 8; i++) {
+      for (let i = 1; i <= count; i++) {
         stats[i] = {
           id: i,
           name: getPlayerName(i),
@@ -1561,7 +1757,7 @@
         };
       }
 
-      SCHEDULE.forEach(m => {
+      schedule.forEach(m => {
         const out = getMatchOutcome(m.id);
         const isDone = out.status === 'done';
 
@@ -1625,6 +1821,7 @@
 
     function renderStandings() {
       const container = document.getElementById('standingsContainer');
+      const mode = getCurrentMode();
       const list = computeStandings();
       container.innerHTML = '';
 
@@ -1658,7 +1855,7 @@
             <div class="rank-badge">${rank}</div>
             <div class="st-player">
               <div class="st-name">${escapeHtml(p.name)} <span style="font-size:11px; font-weight:600; color:var(--text-muted);">(#${p.id})</span></div>
-              <div class="st-sub">已賽 ${p.played}/7 場・得 ${p.pf} / 失 ${p.pa}</div>
+              <div class="st-sub">已賽 ${p.played}/${mode.gamesPerPlayer} 場・得 ${p.pf} / 失 ${p.pa}</div>
             </div>
             <div class="st-metrics">
               <div class="metric-box">
@@ -1676,7 +1873,7 @@
             </div>
           </div>
           <div class="standing-detail">
-            <div style="font-weight:700; margin-bottom:6px; color:var(--text-secondary);">📋 7 場搭檔與對戰明細：</div>
+            <div style="font-weight:700; margin-bottom:6px; color:var(--text-secondary);">📋 ${mode.gamesPerPlayer} 場搭檔與對戰明細：</div>
             <div class="detail-grid">${detailRows}</div>
           </div>
         `;
@@ -1692,9 +1889,11 @@
 
     // 複製戰績文字（不含記分者）
     function copyShareSummary() {
+      const mode = getCurrentMode();
+      const schedule = mode.schedule;
       const list = computeStandings();
       const lines = [
-        '🏓【匹克球 8 人平衡循環賽戰績表】',
+        `🏓【匹克球 ${mode.playerCount} 人平衡循環賽戰績表】`,
         '——————————————'
       ];
 
@@ -1705,7 +1904,7 @@
 
       lines.push('');
       lines.push('📊【各場比數明細】');
-      SCHEDULE.forEach(m => {
+      schedule.forEach(m => {
         const out = getMatchOutcome(m.id);
         const bNames = `${getPlayerName(m.blue[0])}&${getPlayerName(m.blue[1])}`;
         const rNames = `${getPlayerName(m.red[0])}&${getPlayerName(m.red[1])}`;
@@ -1770,9 +1969,9 @@
       document.getElementById('apple-touch-icon').href = iconUrl;
 
       const manifest = {
-        name: '匹克球 8 人平衡循環賽計分板',
+        name: '匹克球 6~8 人平衡循環賽計分板',
         short_name: '匹克球計分',
-        description: '單場地 8 人平衡循環賽 14 場計分與 DUPR 戰績榜',
+        description: '單場地 6~8 人平衡循環賽計分與 DUPR 戰績榜',
         start_url: '.',
         display: 'standalone',
         orientation: 'any',
@@ -1828,11 +2027,16 @@
       }
     }
 
+    function renderAll() {
+      renderModeChrome();
+      renderPlayersInputs();
+      renderMatches();
+      renderStandings();
+    }
+
     // 初始化渲染
     setupPWA();
-    renderPlayersInputs();
-    renderMatches();
-    renderStandings();
+    renderAll();
   </script>
 </body>
 </html>
